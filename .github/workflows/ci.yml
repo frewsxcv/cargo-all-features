@@ -7,6 +7,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         rust: [stable, nightly]
+        include:
+          # MSRV; keep in sync with Cargo.toml
+          - os: ubuntu-latest
+            rust: "1.87"
     steps:
       - uses: actions/checkout@v2
       - uses: actions-rs/toolchain@v1
