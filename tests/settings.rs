@@ -12,17 +12,13 @@ fn simple() -> Result<(), Box<dyn std::error::Error>> {
         vec!["B"],
         vec!["C"],
         vec!["oDepB"],
-        vec!["A", "B"],
         vec!["A", "C"],
         vec!["A", "oDepB"],
         vec!["B", "C"],
         vec!["B", "oDepB"],
         vec!["C", "oDepB"],
-        vec!["A", "B", "C"],
-        vec!["A", "B", "oDepB"],
         vec!["A", "C", "oDepB"],
         vec!["B", "C", "oDepB"],
-        vec!["A", "B", "C", "oDepB"],
     ];
     test_settings("", valid_feature_sets, None)
 }
@@ -39,10 +35,8 @@ fn skip_sets_1() -> Result<(), Box<dyn std::error::Error>> {
         vec!["A"],
         vec!["B"],
         vec!["oDepB"],
-        vec!["A", "B"],
         vec!["A", "oDepB"],
         vec!["B", "oDepB"],
-        vec!["A", "B", "oDepB"],
     ];
     test_settings(settings, valid_feature_sets, None)
 }
@@ -60,13 +54,10 @@ fn skip_sets_2() -> Result<(), Box<dyn std::error::Error>> {
         vec!["B"],
         vec!["C"],
         vec!["oDepB"],
-        vec!["A", "B"],
         vec!["A", "C"],
         vec!["A", "oDepB"],
         vec!["B", "C"],
         vec!["B", "oDepB"],
-        vec!["A", "B", "C"],
-        vec!["A", "B", "oDepB"],
     ];
     test_settings(settings, valid_feature_sets, None)
 }
@@ -84,14 +75,11 @@ fn skip_sets_3() -> Result<(), Box<dyn std::error::Error>> {
         vec!["B"],
         vec!["C"],
         vec!["oDepB"],
-        vec!["A", "B"],
         vec!["A", "C"],
         vec!["A", "oDepB"],
         vec!["B", "C"],
         vec!["B", "oDepB"],
         vec!["C", "oDepB"],
-        vec!["A", "B", "C"],
-        vec!["A", "B", "oDepB"],
         vec!["A", "C", "oDepB"],
     ];
     test_settings(settings, valid_feature_sets, None)
@@ -107,10 +95,8 @@ fn skip_opt_deps() -> Result<(), Box<dyn std::error::Error>> {
         vec!["A"],
         vec!["B"],
         vec!["C"],
-        vec!["A", "B"],
         vec!["A", "C"],
         vec!["B", "C"],
-        vec!["A", "B", "C"],
     ];
     test_settings(settings, valid_feature_sets, None)
 }
@@ -134,10 +120,8 @@ fn denylist() -> Result<(), Box<dyn std::error::Error>> {
         vec!["A"],
         vec!["B"],
         vec!["oDepB"],
-        vec!["A", "B"],
         vec!["A", "oDepB"],
         vec!["B", "oDepB"],
-        vec!["A", "B", "oDepB"],
     ];
     test_settings(settings, valid_feature_sets, None)
 }
@@ -154,17 +138,13 @@ fn extra_feats() -> Result<(), Box<dyn std::error::Error>> {
         vec!["B"],
         vec!["C"],
         vec!["oDepB"],
-        vec!["A", "B"],
         vec!["A", "C"],
         vec!["A", "oDepB"],
         vec!["B", "C"],
         vec!["B", "oDepB"],
         vec!["C", "oDepB"],
-        vec!["A", "B", "C"],
-        vec!["A", "B", "oDepB"],
         vec!["A", "C", "oDepB"],
         vec!["B", "C", "oDepB"],
-        vec!["A", "B", "C", "oDepB"],
     ];
     test_settings(settings, valid_feature_sets, None)
 }
@@ -196,6 +176,38 @@ fn skip_sets_with_always_include() -> Result<(), Box<dyn std::error::Error>> {
         vec![],
         Some("Package testdummy has feature A in both `skip_feature_sets` and `always_include_features`"),
     )
+}
+
+#[test]
+fn always_include_implied() -> Result<(), Box<dyn std::error::Error>> {
+    let settings = r#"
+        denylist = ["C"]
+        always_include_features = ["B"]
+    "#;
+    let valid_feature_sets = vec![vec!["B"], vec!["B", "oDepB"]];
+    test_settings(settings, valid_feature_sets, None)
+}
+
+#[test]
+fn skip_sets_implied_pair_backcompat() -> Result<(), Box<dyn std::error::Error>> {
+    let settings = r#"
+        skip_feature_sets = [["B", "A"]]
+    "#;
+    let valid_feature_sets = vec![
+        vec![],
+        vec!["A"],
+        vec!["B"],
+        vec!["C"],
+        vec!["oDepB"],
+        vec!["A", "C"],
+        vec!["A", "oDepB"],
+        vec!["B", "C"],
+        vec!["B", "oDepB"],
+        vec!["C", "oDepB"],
+        vec!["A", "C", "oDepB"],
+        vec!["B", "C", "oDepB"],
+    ];
+    test_settings(settings, valid_feature_sets, None)
 }
 
 #[test]
